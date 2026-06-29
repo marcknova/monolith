@@ -71,5 +71,7 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return enabled;
     }
+
+    public UUID getId() { return id; }
 }
     //usado en jpa y spring data para automatizar la creacion de claves primarios Al combinarla con @Id, le indicas a la base de datos o al framework que asigne un valor automáticamente, evitando que tengas que generar los identificadores de forma manual

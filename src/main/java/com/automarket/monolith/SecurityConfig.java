@@ -1,5 +1,7 @@
 package com.automarket.monolith;
 
+import com.automarket.monolith.security.JwtAccessDeniedHandler;
+import com.automarket.monolith.security.JwtAuthenticationEntryPoint;
 import com.automarket.monolith.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,20 +30,29 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserDetailsService userDetailsService;
+    private final JwtAuthenticationEntryPoint unauthorizedHandler;
+    private final JwtAccessDeniedHandler accessDeniedHandler;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
-                          UserDetailsService userDetailsService) {
+                          UserDetailsService userDetailsService,
+                          JwtAuthenticationEntryPoint unauthorizedHandler,
+                          JwtAccessDeniedHandler accessDeniedHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.userDetailsService = userDetailsService;
+        this.unauthorizedHandler = unauthorizedHandler;
+        this.accessDeniedHandler = accessDeniedHandler;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(unauthorizedHandler)  // Maneja 401
+                        .accessDeniedHandler(accessDeniedHandler)       // Maneja 403
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/v1/auth/register",
@@ -79,19 +90,16 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Orígenes permitidos (ajustar)
         configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173",   // Vite/React
-                "http://localhost:3000",   // React
-                "http://localhost:4200"    // Angular
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "http://localhost:4200"
         ));
 
-        // Métodos HTTP permitidos
         configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
         ));
 
-        // Headers permitidos
         configuration.setAllowedHeaders(List.of(
                 "Authorization",
                 "Content-Type",
@@ -99,13 +107,8 @@ public class SecurityConfig {
                 "Accept"
         ));
 
-        // Headers expuestos al cliente
         configuration.setExposedHeaders(List.of("Authorization"));
-
-        // Permitir credenciales (cookies, auth headers)
         configuration.setAllowCredentials(true);
-
-        // Tiempo de cache del preflight (1 hora)
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

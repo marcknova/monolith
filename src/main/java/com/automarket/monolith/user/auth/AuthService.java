@@ -40,31 +40,26 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // 1. Verificar si el email ya existe
         if (userRepository.existsByEmail(request.email())) {
             throw new EmailAlreadyExistsException(request.email());
         }
 
-        // 2. Crear nuevo usuario (el password se hashea automáticamente)
         User user = User.builder()
                 .email(request.email())
-                .password(passwordEncoder.encode(request.password())) // ← Nunca texto plano
+                .password(passwordEncoder.encode(request.password()))
                 .firstName(request.firstName())
                 .lastName(request.lastName())
-                .role(Role.DEALER_AGENT) // Rol por defecto
+                .role(Role.DEALER_AGENT)
                 .enabled(true)
                 .createdAt(Instant.now())
                 .build();
 
-        // 3. Guardar en base de datos
         User savedUser = userRepository.save(user);
 
-        // 4. Generar tokens (necesitamos un UserDetails)
         UserDetails userDetails = buildUserDetails(savedUser);
         String accessToken = jwtService.generateAccessToken(userDetails);
         String refreshToken = jwtService.generateRefreshToken(userDetails);
 
-        // 5. Devolver respuesta
         return new AuthResponse(
                 accessToken,
                 refreshToken,
@@ -76,8 +71,6 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         try {
-            // 1. Autenticar usando AuthenticationManager
-            // Spring Security valida las credenciales automáticamente
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             request.email(),
@@ -85,18 +78,14 @@ public class AuthService {
                     )
             );
 
-            // 2. Si llegamos aquí, las credenciales son correctas
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
 
-            // 3. Buscar el usuario completo (para obtener firstName, role, etc.)
             User user = userRepository.findByEmail(userDetails.getUsername())
-                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado")); // Esta excepción se manejará en GlobalExceptionHandler
 
-            // 4. Generar tokens
             String accessToken = jwtService.generateAccessToken(userDetails);
             String refreshToken = jwtService.generateRefreshToken(userDetails);
 
-            // 5. Devolver respuesta
             return new AuthResponse(
                     accessToken,
                     refreshToken,
@@ -106,12 +95,10 @@ public class AuthService {
             );
 
         } catch (BadCredentialsException e) {
-            // Spring lanza esta excepción cuando las credenciales son incorrectas
             throw new BadCredentialsException("Email o contraseña incorrectos");
         }
     }
 
-    // Método auxiliar para construir UserDetails desde User
     private UserDetails buildUserDetails(User user) {
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
