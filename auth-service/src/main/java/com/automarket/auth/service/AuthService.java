@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Map;
 
 @Service
 public class AuthService {
@@ -50,7 +51,8 @@ public class AuthService {
 
         userRepository.save(user);
 
-        String accessToken = jwtService.generateAccessToken(user);
+        Map<String, Object> claims = Map.of("role", user.getRole().name());
+        String accessToken = jwtService.generateAccessToken(claims, user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
         return new AuthResponse(accessToken, refreshToken, user.getEmail(), user.getFirstName(), user.getRole().name());
@@ -64,7 +66,8 @@ public class AuthService {
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        String accessToken = jwtService.generateAccessToken(user);
+        Map<String, Object> claims = Map.of("role", user.getRole().name());
+        String accessToken = jwtService.generateAccessToken(claims, user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
         return new AuthResponse(accessToken, refreshToken, user.getEmail(), user.getFirstName(), user.getRole().name());

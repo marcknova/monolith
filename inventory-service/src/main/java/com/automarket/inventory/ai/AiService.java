@@ -1,7 +1,6 @@
 package com.automarket.inventory.ai;
 
-import com.automarket.ai.prompt.VehiclePromptBuilder;
-import com.automarket.vehicle.Vehicle;
+import com.automarket.inventory.entity.Vehicle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;

@@ -1,6 +1,6 @@
 package com.automarket.inventory.dto;
 
-import com.automarket.vehicle.VehicleStatus;
+import com.automarket.inventory.entity.VehicleStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;

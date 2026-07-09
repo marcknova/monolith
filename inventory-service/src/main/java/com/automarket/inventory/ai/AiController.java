@@ -1,9 +1,7 @@
 package com.automarket.inventory.ai;
 
-import com.automarket.ai.AiService;
-import com.automarket.user.User;
-import com.automarket.vehicle.Vehicle;
-import com.automarket.vehicle.VehicleService;
+import com.automarket.inventory.entity.Vehicle;
+import com.automarket.inventory.service.VehicleService;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +30,7 @@ public class AiController {
 
     private final AiService descriptionService;
     private final VehicleService vehicleService;
-    private final Map<UUID, RateLimitInfo> rateLimitMap = new ConcurrentHashMap<>();
+    private final Map<String, RateLimitInfo> rateLimitMap = new ConcurrentHashMap<>();
 
     public AiController(AiService descriptionService, VehicleService vehicleService) {
         this.descriptionService = descriptionService;
@@ -46,7 +44,7 @@ public class AiController {
 
     @PostMapping("/{vehicleId}/describe")
     public ResponseEntity<Map<String, String>> describe(@PathVariable UUID vehicleId) {
-        UUID userId = getCurrentUserId();
+        String userId = getCurrentUserEmail();
         checkRateLimit(userId);
         Vehicle vehicle = vehicleService.findVehicleById(vehicleId);
         return ResponseEntity.ok(Map.of("description", descriptionService.generateDescription(vehicle)));
@@ -54,25 +52,21 @@ public class AiController {
 
     @GetMapping(value = "/{vehicleId}/describe/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> describeStream(@PathVariable UUID vehicleId) {
-        UUID userId = getCurrentUserId();
+        String userId = getCurrentUserEmail();
         checkRateLimit(userId);
         Vehicle vehicle = vehicleService.findVehicleById(vehicleId);
         return descriptionService.streamDescription(vehicle);
     }
 
-    private UUID getCurrentUserId() {
+    private String getCurrentUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
         }
-        Object principal = authentication.getPrincipal();
-        if (principal instanceof User user) {
-            return user.getId();
-        }
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No se pudo identificar al usuario");
+        return authentication.getName();
     }
 
-    private void checkRateLimit(UUID userId) {
+    private void checkRateLimit(String userId) {
         RateLimitInfo info = rateLimitMap.computeIfAbsent(userId, k -> new RateLimitInfo(0, Instant.now()));
 
         if (Instant.now().isAfter(info.windowStart.plusMillis(WINDOW_MILLIS))) {

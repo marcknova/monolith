@@ -76,6 +76,13 @@ public class JwtService {
     }
 
     /**
+     * Extrae el rol del token (claim "role"), o null si no está presente
+     */
+    public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
+    }
+
+    /**
      * Extrae cualquier claim del token usando una función
      */
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {

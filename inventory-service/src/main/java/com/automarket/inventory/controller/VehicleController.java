@@ -1,9 +1,10 @@
 package com.automarket.inventory.controller;
 
-import com.automarket.vehicle.dto.CreateVehicleRequest;
-import com.automarket.vehicle.dto.UpdateDescriptionRequest;
-import com.automarket.vehicle.dto.VehicleResponse;
-import com.automarket.vehicle.dto.VehicleSearchCriteria;
+import com.automarket.inventory.dto.CreateVehicleRequest;
+import com.automarket.inventory.dto.UpdateDescriptionRequest;
+import com.automarket.inventory.dto.VehicleResponse;
+import com.automarket.inventory.dto.VehicleSearchCriteria;
+import com.automarket.inventory.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,6 +21,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/vehicles")
 @RequiredArgsConstructor
 public class VehicleController {
+
     private final VehicleService service;
 
     @PostMapping

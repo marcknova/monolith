@@ -1,10 +1,12 @@
 package com.automarket.inventory.service;
 
-import com.automarket.shared.error.VehicleNotFoundException;
-import com.automarket.vehicle.dto.CreateVehicleRequest;
-import com.automarket.vehicle.dto.VehicleResponse;
-import com.automarket.vehicle.dto.VehicleSearchCriteria;
-import com.automarket.vehicle.specification.VehicleSpecs;
+import com.automarket.inventory.dto.CreateVehicleRequest;
+import com.automarket.inventory.dto.VehicleResponse;
+import com.automarket.inventory.dto.VehicleSearchCriteria;
+import com.automarket.inventory.entity.Vehicle;
+import com.automarket.inventory.exception.VehicleNotFoundException;
+import com.automarket.inventory.repository.VehicleRepository;
+import com.automarket.inventory.specification.VehicleSpecs;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

@@ -1,6 +1,6 @@
 package com.automarket.inventory.ai;
 
-import com.automarket.vehicle.Vehicle;
+import com.automarket.inventory.entity.Vehicle;
 import org.springframework.stereotype.Component;
 
 @Component

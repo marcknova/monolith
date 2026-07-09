@@ -1,6 +1,6 @@
 package com.automarket.inventory.entity;
 
-import com.automarket.vehicle.VehicleStatus;
+import com.automarket.inventory.entity.VehicleStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
