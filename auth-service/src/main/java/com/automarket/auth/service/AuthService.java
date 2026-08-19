@@ -51,7 +51,10 @@ public class AuthService {
 
         userRepository.save(user);
 
-        Map<String, Object> claims = Map.of("role", user.getRole().name());
+        Map<String, Object> claims = Map.of(
+                "role", user.getRole().name(),
+                "userId", user.getId().toString()
+                );
         String accessToken = jwtService.generateAccessToken(claims, user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
@@ -59,6 +62,7 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
@@ -66,7 +70,10 @@ public class AuthService {
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        Map<String, Object> claims = Map.of("role", user.getRole().name());
+        Map<String, Object> claims = Map.of(
+                "role", user.getRole().name(),
+                "userId", user.getId().toString()
+        );
         String accessToken = jwtService.generateAccessToken(claims, user);
         String refreshToken = jwtService.generateRefreshToken(user);
 

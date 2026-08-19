@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__codegraph__codegraph_files",
+      "Bash(Remove-Item \"E:/Proyects/automarket-pro/backend/auth-service/src/main/resources/db/migration/V1__create_vehicles_table.sql\" -Force)",
+      "Bash(Remove-Item \"E:/Proyects/automarket-pro/backend/auth-service/src/main/resources/db/migration/V2__create_users_table.sql\" -Force)",
+      "Read(//mnt/e/Proyects/automarket-pro/**)",
+      "Bash(./mvnw package *)"
+    ]
+  }
+}

@@ -1,13 +1,14 @@
 package com.automarket.inventory.controller;
 
+import com.automarket.dto.PageResponse;
 import com.automarket.inventory.dto.CreateVehicleRequest;
 import com.automarket.inventory.dto.UpdateDescriptionRequest;
-import com.automarket.inventory.dto.VehicleResponse;
+import com.automarket.dto.vehicle.VehicleResponse;
 import com.automarket.inventory.dto.VehicleSearchCriteria;
 import com.automarket.inventory.service.VehicleService;
+import com.automarket.pagination.PageMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -21,11 +22,10 @@ import java.util.UUID;
 @RequestMapping("/api/v1/vehicles")
 @RequiredArgsConstructor
 public class VehicleController {
-
     private final VehicleService service;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('DEALER_AGENT', 'DEALER_ADMIN')")
+    //@PreAuthorize("hasAnyRole('DEALER_AGENT', 'DEALER_ADMIN')")
     public ResponseEntity<VehicleResponse> create(@Valid @RequestBody CreateVehicleRequest request) {
         return ResponseEntity.ok(service.create(request));
     }
@@ -50,9 +50,13 @@ public class VehicleController {
     }
 
     @GetMapping
-    public Page<VehicleResponse> getVehicles(
+    public ResponseEntity<PageResponse<VehicleResponse>> getVehicles(
             @ModelAttribute VehicleSearchCriteria criteria,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        return service.search(criteria, pageable);
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                PageMapper.from(service.search(criteria, pageable))
+        );
     }
 }

@@ -1,0 +1,135 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: automarket-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U automarket -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - automarket-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: automarket-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - automarket-network
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    container_name: automarket-auth
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "${AUTH_PORT}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - automarket-network
+
+  dealer-service:
+    build:
+      context: .
+      dockerfile: dealer-service/Dockerfile
+    container_name: automarket-dealer
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dealer_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "${DEALER_PORT}:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - automarket-network
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: inventory-service/Dockerfile
+    container_name: automarket-inventory
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventory_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "${INVENTORY_PORT}:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - automarket-network
+
+  lead-service:
+    build:
+      context: .
+      dockerfile: lead-service/Dockerfile
+    container_name: automarket-lead
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lead_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      INVENTORY_SERVICE_URL: ${INVENTORY_SERVICE_URL}
+    ports:
+      - "${LEAD_PORT}:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory-service:
+        condition: service_started
+    networks:
+      - automarket-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: automarket-gateway
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      DEALER_SERVICE_URL: http://dealer-service:8082
+      INVENTORY_SERVICE_URL: http://inventory-service:8083
+      LEAD_SERVICE_URL: http://lead-service:8084
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      - auth-service
+      - dealer-service
+      - inventory-service
+      - lead-service
+    networks:
+      - automarket-network
+
+networks:
+  automarket-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: automarket_postgres_data

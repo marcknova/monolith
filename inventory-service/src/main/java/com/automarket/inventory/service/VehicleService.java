@@ -1,7 +1,7 @@
 package com.automarket.inventory.service;
 
 import com.automarket.inventory.dto.CreateVehicleRequest;
-import com.automarket.inventory.dto.VehicleResponse;
+import com.automarket.dto.vehicle.VehicleResponse;
 import com.automarket.inventory.dto.VehicleSearchCriteria;
 import com.automarket.inventory.entity.Vehicle;
 import com.automarket.inventory.exception.VehicleNotFoundException;

@@ -1,6 +1,6 @@
 package com.automarket.inventory.entity;
 
-import com.automarket.inventory.entity.VehicleStatus;
+import com.automarket.dto.vehicle.VehicleStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,4 +39,5 @@ public class Vehicle {
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
+
 }

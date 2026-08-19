@@ -1,7 +1,7 @@
 package com.automarket.inventory.specification;
 
 import com.automarket.inventory.entity.Vehicle;
-import com.automarket.inventory.entity.VehicleStatus;
+import com.automarket.dto.vehicle.VehicleStatus;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;

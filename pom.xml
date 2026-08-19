@@ -16,6 +16,7 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<spring-cloud.version>2025.0.3</spring-cloud.version>
 	</properties>
 
 	<modules>
@@ -40,7 +41,14 @@
 
 	<dependencyManagement>
 		<dependencies>
-			<!-- Third-party versions not managed by spring-boot-starter-parent -->
+			<!-- Spring Cloud BOM -->
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 			<dependency>
 				<groupId>io.jsonwebtoken</groupId>
 				<artifactId>jjwt-api</artifactId>
@@ -68,13 +76,13 @@
 				<artifactId>spring-ai-ollama-spring-boot-starter</artifactId>
 				<version>1.0.0-M6</version>
 			</dependency>
-			<!-- Internal modules -->
 			<dependency>
 				<groupId>com.automarket</groupId>
 				<artifactId>common</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 		</dependencies>
+
 	</dependencyManagement>
 
 	<build>

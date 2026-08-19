@@ -10,8 +10,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+/*import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;*/
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -27,7 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
-    private final UserDetailsService userDetailsService;
+    //private final UserDetailsService userDetailsService;
 
     private static final List<String> PUBLIC_PATHS = Arrays.asList(
             "/api/v1/auth/register",
@@ -36,9 +36,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/actuator/health"
     );
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtService jwtService
+            //,UserDetailsService userDetailsService
+                                   ) {
         this.jwtService = jwtService;
-        this.userDetailsService = userDetailsService;
+        //.userDetailsService = userDetailsService;
     }
 
     @Override
@@ -57,7 +59,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-
         final String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -68,26 +69,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt = authHeader.substring(7);
 
         try {
-            final String userEmail = jwtService.extractEmail(jwt);
+            String userEmail = jwtService.extractEmail(jwt);
 
-            if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
+            if (userEmail != null
+                    && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                if (jwtService.isTokenValid(jwt, userDetails)) {
-                    Collection<GrantedAuthority> authorities = resolveAuthorities(jwt, userDetails);
+                if (jwtService.isTokenValid(jwt)) {
+
+                    Collection<GrantedAuthority> authorities =
+                            resolveAuthorities(jwt);
+
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
-                                    userDetails,
+                                    userEmail,
                                     null,
                                     authorities
                             );
 
                     authToken.setDetails(
-                            new WebAuthenticationDetailsSource().buildDetails(request)
-                    );
+                            new WebAuthenticationDetailsSource().buildDetails(request));
 
                     SecurityContextHolder.getContext().setAuthentication(authToken);
-                    logger.debug("Authenticated user: {}", userEmail);
                 }
             }
         } catch (Exception e) {
@@ -97,11 +99,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private Collection<GrantedAuthority> resolveAuthorities(String jwt, UserDetails userDetails) {
+    private Collection<GrantedAuthority> resolveAuthorities(String jwt) {
+
         String role = jwtService.extractRole(jwt);
+
         if (role != null && !role.isBlank()) {
-            return List.of(new SimpleGrantedAuthority("ROLE_" + role));
+            return List.of(
+                    new SimpleGrantedAuthority("ROLE_" + role)
+            );
         }
-        return (Collection<GrantedAuthority>) userDetails.getAuthorities();
+
+        return List.of();
     }
 }
